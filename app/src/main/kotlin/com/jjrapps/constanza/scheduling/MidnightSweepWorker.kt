@@ -26,17 +26,25 @@ import dagger.assisted.AssistedInject
  * immediate one-shot sweep on `ACTION_DATE_CHANGED`. If a link in this chain were ever lost, the
  * hourly worker still sweeps and the next cold start re-enqueues the chain, because
  * [WorkScheduler.scheduleAll]'s `KEEP` only defers to a sweep that is still pending.
+ *
+ * After sweeping it also calls [OccurrencePlanner.replanAll], which moves the planning horizon one
+ * day forward. The planner only covers a few days, and a user who answers from notifications may
+ * never open the app, so without this the reminders run out. `ACTION_DATE_CHANGED` cannot be relied
+ * on for it: it is not exempt from Android's limits on implicit broadcasts to manifest receivers.
  */
 @HiltWorker
 class MidnightSweepWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val occurrenceResolver: OccurrenceResolver,
+    private val occurrencePlanner: OccurrencePlanner,
     private val timeProvider: TimeProvider,
     private val workScheduler: WorkScheduler,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         occurrenceResolver.sweepMidnight(timeProvider.today(), timeProvider.now())
+        // Before the successor is enqueued: that call REPLACEs this run's own unique work.
+        occurrencePlanner.replanAll()
         workScheduler.scheduleNextMidnightSweep()
         return Result.success()
     }

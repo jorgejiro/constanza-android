@@ -69,6 +69,15 @@ The system MUST re-arm every not-yet-fired occurrence on each of: device boot (`
 - WHEN the device timezone changes
 - THEN the reminder re-arms for 08:00 in the new local timezone
 
+### Requirement: Reminders Continue Without Opening the App
+
+The system MUST keep planning upcoming occurrences from its own background work, both at the midnight sweep and on every periodic reconcile pass. A reminder MUST NOT depend on the user opening the app, tapping a notification, or on `ACTION_DATE_CHANGED`, which Android does not guarantee to deliver to a manifest receiver.
+
+#### Scenario: Notifications are dismissed for days
+- GIVEN a daily habit with an enabled reminder
+- WHEN the user does not open the app for longer than the planning horizon
+- THEN each day's reminder is still armed
+
 ### Requirement: Missed-Reminder Sweep
 
 The system MUST periodically detect an occurrence whose reminder should have fired but did not, and fire it late rather than lose it silently.

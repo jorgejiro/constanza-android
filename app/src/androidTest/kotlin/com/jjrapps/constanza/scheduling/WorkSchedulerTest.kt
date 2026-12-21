@@ -56,6 +56,7 @@ class WorkSchedulerTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val timeProvider = FakeTimeProvider(FIRST_COLD_START)
     private val occurrenceResolver = mockk<OccurrenceResolver>(relaxed = true)
+    private val occurrencePlanner = mockk<OccurrencePlanner>(relaxed = true)
 
     // day-review-exact-alarm: WorkScheduler no longer takes a DayReviewSettingsStore — the day
     // review's own scheduling moved to DayReviewAlarmScheduler, exercised by
@@ -70,9 +71,11 @@ class WorkSchedulerTest {
         override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
             when (workerClassName) {
                 MidnightSweepWorker::class.java.name ->
-                    MidnightSweepWorker(appContext, workerParameters, occurrenceResolver, timeProvider, scheduler)
+                    MidnightSweepWorker(
+                        appContext, workerParameters, occurrenceResolver, occurrencePlanner, timeProvider, scheduler,
+                    )
                 ReconcileWorker::class.java.name ->
-                    ReconcileWorker(appContext, workerParameters, occurrenceResolver, timeProvider)
+                    ReconcileWorker(appContext, workerParameters, occurrenceResolver, occurrencePlanner, timeProvider)
                 else -> null
             }
     }
