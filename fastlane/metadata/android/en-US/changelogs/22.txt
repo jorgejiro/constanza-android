@@ -1,0 +1,7 @@
+Constanza 1.2.1: reminders that keep coming.
+
+• Fixed: reminders stopped after a few days if you did not open the app, even if you dismissed or answered the notifications. They now keep coming on their own.
+
+If your reminders had stopped, open the app once after updating.
+
+No accounts, no cloud, no ads, no tracking.

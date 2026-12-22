@@ -1,0 +1,7 @@
+Constanza 1.2.1: recordatorios que no se detienen.
+
+• Corregido: los recordatorios dejaban de llegar a los pocos días si no abrías la app, aunque descartaras o respondieras las notificaciones. Ahora siguen llegando por sí solos.
+
+Si tus recordatorios se habían detenido, abre la app una vez después de actualizar.
+
+Sin cuentas, sin nube, sin anuncios, sin seguimiento.
