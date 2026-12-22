@@ -1,7 +1,6 @@
 package com.jjrapps.constanza.e2e
 
 import android.content.Context
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,8 +8,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -107,12 +104,11 @@ class TodayAddHabitE2ETest {
         compose.onNodeWithTag(TODAY_ADD_HABIT_FAB_TEST_TAG).performClick()
 
         awaitText(string(R.string.habit_editor_name_label))
-        compose.onNodeWithText(string(R.string.habit_editor_name_label)).performTextInput(CREATED_HABIT)
-        // The reminder switch, addressed as the one toggleable node rather than by its label, for
-        // the reason CoreFlowE2ETest documents: the row is not toggleable as a whole, so a tap on
-        // the label passes straight through and saves a habit with no enabled slot.
-        compose.onNode(isToggleable()).performScrollTo().performClick()
-        compose.onNodeWithText(string(R.string.habit_editor_save)).performClick()
+        compose.saveNewHabitWithReminder(
+            name = CREATED_HABIT,
+            nameLabel = string(R.string.habit_editor_name_label),
+            saveLabel = string(R.string.habit_editor_save),
+        )
 
         awaitText(string(R.string.today_title))
         // See theAddHabitFabOpensTheEditorAndBackingOutReturnsToToday's own comment for why this

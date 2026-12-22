@@ -7,15 +7,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -420,15 +417,11 @@ class CoreFlowE2ETest {
     }
 
     /**
-     * Today -> Manage habits -> "+" -> name -> "Remind me" -> Save, ending on the habit list with
+     * Today -> Manage habits -> "+" -> "Remind me" -> name -> Save, ending on the habit list with
      * the new habit visible. The reminder switch is what makes the habit worth reminding about:
      * `OccurrencePlanner` plans nothing for a habit with no enabled slot, so without this toggle
-     * there would be no occurrence for the reminder test to fire.
-     *
-     * The switch is addressed as "the one toggleable node" rather than by its label, because unlike
-     * the habit list's archived filter this row is not `toggleable` as a whole — tapping its label
-     * does nothing, and a test that tapped the label would pass through and save a habit with no
-     * reminder.
+     * there would be no occurrence for the reminder test to fire. [saveNewHabitWithReminder] says why
+     * the switch comes before the name.
      */
     private fun addHabitThroughTheUi(name: String) {
         awaitContentDescription(string(R.string.today_manage_habits))
@@ -438,9 +431,11 @@ class CoreFlowE2ETest {
         compose.onNodeWithContentDescription(string(R.string.habit_list_add_habit)).performClick()
 
         awaitText(string(R.string.habit_editor_name_label))
-        compose.onNodeWithText(string(R.string.habit_editor_name_label)).performTextInput(name)
-        compose.onNode(isToggleable()).performScrollTo().performClick()
-        compose.onNodeWithText(string(R.string.habit_editor_save)).performClick()
+        compose.saveNewHabitWithReminder(
+            name = name,
+            nameLabel = string(R.string.habit_editor_name_label),
+            saveLabel = string(R.string.habit_editor_save),
+        )
 
         // Leaving the editor first, then seeing the name: awaitText(name) alone also matches the
         // editor's own name field, so it returned before the save had committed and the caller's
