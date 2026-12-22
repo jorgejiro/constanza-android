@@ -17,7 +17,8 @@ import dagger.assisted.AssistedInject
  * third of design.md §9.2's three redundant midnight triggers (the other two are
  * [MidnightSweepWorker]'s own midnight-anchored chain and `TimeChangeReceiver`'s
  * `ACTION_DATE_CHANGED`) — which is also the safety net behind that chain being self-rescheduled
- * (task G.4).
+ * (task G.4). For the same reason it ends with [OccurrencePlanner.replanAll], so the planning horizon
+ * keeps moving even if a midnight run is lost.
  *
  * `minSdk = 31` means this expedited periodic worker maps to an expedited `JobScheduler` job, never
  * a foreground service (design.md §5.5/§5.6).
@@ -27,12 +28,14 @@ class ReconcileWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val occurrenceResolver: OccurrenceResolver,
+    private val occurrencePlanner: OccurrencePlanner,
     private val timeProvider: TimeProvider,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val now = timeProvider.now()
         occurrenceResolver.reconcile(now)
         occurrenceResolver.sweepMidnight(timeProvider.today(), now)
+        occurrencePlanner.replanAll()
         return Result.success()
     }
 }

@@ -69,7 +69,7 @@ class MidnightSweepWorkerTest {
         val workScheduler = WorkScheduler(context, FakeTimeProvider(now), RECONCILE_PERIOD_HOURS)
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                MidnightSweepWorker(appContext, workerParameters, resolver, FakeTimeProvider(now), workScheduler)
+                MidnightSweepWorker(appContext, workerParameters, resolver, mockk(relaxed = true), FakeTimeProvider(now), workScheduler)
         }
         return TestListenableWorkerBuilder<MidnightSweepWorker>(context).setWorkerFactory(factory).build()
     }
